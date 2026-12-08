@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinity-X GSI Toolkit</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../assets/icon.png" alt="Infinity-X" class="brand-icon" />
+        <div>
+          <h1 data-i18n="title">Infinity-X GSI Toolkit</h1>
+          <p class="subtitle" data-i18n="subtitle">Universal Dirty-Flash Updater, Play Integrity &amp; Hardware Toolkit</p>
+        </div>
+      </div>
+      <div class="custom-select" id="lang-dropdown">
+        <button class="custom-select-trigger" id="lang-trigger" type="button">
+          <span id="lang-current">EN • English</span>
+          <span class="chevron">▾</span>
+        </button>
+        <div class="custom-select-menu hidden" id="lang-menu">
+          <button class="custom-select-opt active" data-lang="en"><span>EN • English</span><span class="chk">✓</span></button>
+          <button class="custom-select-opt" data-lang="tr"><span>TR • Türkçe</span><span class="chk">✓</span></button>
+          <button class="custom-select-opt" data-lang="de"><span>DE • Deutsch</span><span class="chk">✓</span></button>
+          <button class="custom-select-opt" data-lang="es"><span>ES • Español</span><span class="chk">✓</span></button>
+          <button class="custom-select-opt" data-lang="fr"><span>FR • Français</span><span class="chk">✓</span></button>
+          <button class="custom-select-opt" data-lang="ru"><span>RU • Русский</span><span class="chk">✓</span></button>
+          <button class="custom-select-opt" data-lang="zh"><span>ZH • 中文</span><span class="chk">✓</span></button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="update" data-i18n="tab_update">Updates &amp; Integrity</button>
+      <button class="tab-btn" data-tab="hardware" data-i18n="tab_hardware">Hardware &amp; Power</button>
+    </nav>
+
+    <main class="main">
+      <!-- Tab 1: Updates & Integrity -->
+      <section class="tab-panel active" id="tab-update">
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="box_info">Device &amp; Release</h2>
+            <button class="btn btn-secondary btn-sm" id="btn-refresh" data-i18n="btn_refresh">Refresh</button>
+          </div>
+          <div class="kv-grid">
+            <span class="k" data-i18n="k_device">Device</span>
+            <span class="v" id="val-device">-</span>
+            <span class="k" data-i18n="k_conn">Connection</span>
+            <span class="v" id="val-conn">-</span>
+            <span class="k" data-i18n="k_current">Installed</span>
+            <span class="v" id="val-current">-</span>
+            <span class="k" data-i18n="k_latest">Latest Release</span>
+            <span class="v" id="val-latest">-</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="box_actions">Actions</h2>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-update" data-i18n="btn_update">Update (No Wipe / Dirty Flash)</button>
+            <button class="btn btn-secondary" id="btn-patch" data-i18n="btn_patch">Download &amp; Patch (PC Only)</button>
+            <button class="btn btn-secondary hidden" id="btn-integrity" data-i18n="btn_integrity">Refresh Play Integrity / Keybox</button>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <span class="status-text" id="status-text" data-i18n="ready">Ready</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Hardware & Power -->
+      <section class="tab-panel" id="tab-hardware">
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="box_caps">Detected Capabilities</h2>
+            <button class="btn btn-secondary btn-sm" id="btn-open-dl" data-i18n="btn_open_dl">Open Downloads</button>
+          </div>
+          <div class="caps-row" id="caps-row"></div>
+        </div>
+
+        <div class="card hidden" id="card-fan">
+          <div class="card-head">
+            <h2 data-i18n="box_fan">Cooling Fan</h2>
+            <span class="badge badge-info" id="fan-state-badge">-</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-fan-on" data-i18n="btn_fan_on">Fan ON (Max)</button>
+            <button class="btn btn-secondary" id="btn-fan-off" data-i18n="btn_fan_off">Fan OFF</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="card-triggers">
+          <div class="card-head">
+            <h2 data-i18n="box_triggers">Capacitive Shoulder Triggers</h2>
+            <span class="badge badge-info" id="trig-state-badge">-</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-triggers" data-i18n="btn_triggers">Enable Triggers (sar0/sar1)</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="card-magisk">
+          <div class="card-head">
+            <h2 data-i18n="box_magisk">Magisk Manager</h2>
+            <span class="badge" id="magisk-state-badge">-</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary hidden" id="btn-magisk-install" data-i18n="btn_magisk_install">Install Magisk</button>
+            <button class="btn btn-secondary hidden" id="btn-magisk-update" data-i18n="btn_magisk_update">Update Magisk</button>
+            <button class="btn btn-secondary hidden" id="btn-magisk-uninstall" data-i18n="btn_magisk_uninstall">Uninstall Magisk (Restore Stock Boot)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="box_power">Reboot Options</h2>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-rb-sys" data-i18n="btn_rb_sys">Reboot System</button>
+            <button class="btn btn-secondary" id="btn-rb-fb" data-i18n="btn_rb_fb">Reboot fastbootd</button>
+            <button class="btn btn-secondary" id="btn-rb-bl" data-i18n="btn_rb_bl">Reboot Bootloader</button>
+            <button class="btn btn-secondary" id="btn-rb-rec" data-i18n="btn_rb_rec">Reboot Recovery</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Activity Log -->
+      <div class="card log-card">
+        <div class="card-head">
+          <h2 data-i18n="box_log">Activity Log</h2>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" id="btn-copy-log" data-i18n="btn_copy">Copy</button>
+            <button class="btn btn-secondary btn-sm" id="btn-clear-log" data-i18n="btn_clear">Clear</button>
+          </div>
+        </div>
+        <div class="log-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th style="width:76px" data-i18n="col_time">Time</th>
+                <th style="width:74px" data-i18n="col_type">Type</th>
+                <th data-i18n="col_msg">Message</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Custom Modal Dialog -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="modal-icon" id="modal-icon"></div>
+        <div class="modal-body">
+          <h3 id="modal-title"></h3>
+          <p id="modal-msg"></p>
+        </div>
+      </div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

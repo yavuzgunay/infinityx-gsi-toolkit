@@ -1,0 +1,52 @@
+{
+  "name": "infinityx-gsi-toolkit",
+  "version": "1.0.0",
+  "description": "Cross-platform Project Infinity-X GSI Dirty-Flash Updater, Play Integrity & Hardware Toolkit",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux"
+  },
+  "keywords": ["android", "gsi", "infinity-x", "fastboot", "adb", "magisk", "play-integrity"],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.projectinfinityx.gsi.toolkit",
+    "productName": "Infinity-X GSI Toolkit",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/patches",
+        "to": "patches"
+      }
+    ],
+    "mac": {
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.utilities",
+      "target": ["dmg", "dir"]
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": ["nsis", "portable"]
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "target": ["AppImage", "tar.gz"]
+    }
+  }
+}
