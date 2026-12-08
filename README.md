@@ -8,7 +8,7 @@ Cross-platform desktop updater & hardware toolkit for **any** device running **P
   - Automatically detects `Magisk`, `Integrity-Box` / `PlayIntegrityFork` (one-click Play Integrity / Keybox refresh).
   - Dynamically exposes device-specific hardware controls (e.g. RedMagic `NX709J` cooling fan & capacitive shoulder triggers, plus automatic `NX709J` system patching during updates).
 - **Universal Reboot Controls:** System, `fastbootd`, Bootloader, Recovery.
-- **i18n:** English (default) and Turkish (`EN | TR`).
+- **i18n:** English (default), Turkish, German, Spanish, French, Russian, and Chinese (`EN`, `TR`, `DE`, `ES`, `FR`, `RU`, `ZH`).
 
 ## Development
 ```bash
