@@ -1,5 +1,5 @@
 name: Build Cross-Platform Releases
-run-name: ${{ startsWith(github.ref, 'refs/tags/') && format('Build & Release {0}', github.ref_name) || format('Build & Release v1.0.{0} ({1})', github.run_number, github.ref_name) }}
+run-name: ${{ startsWith(github.ref, 'refs/tags/') && format('Build & Release {0}', github.ref_name) || format('Build & Release ({0}) #{1}', github.ref_name, github.run_number) }}
 
 on:
   push:
@@ -17,7 +17,27 @@ permissions:
   contents: write
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.calc.outputs.version }}
+      tag: ${{ steps.calc.outputs.tag }}
+    steps:
+      - name: Compute Version
+        id: calc
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            RUN_NUM=${{ github.run_number }}
+            PATCH=$(( RUN_NUM >= 7 ? RUN_NUM - 7 : RUN_NUM - 1 ))
+            VER="1.0.${PATCH}"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -30,16 +50,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci || npm install
-      - name: Determine Version
-        id: ver
+      - name: Set Build Version
         shell: bash
-        run: |
-          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            VER="${GITHUB_REF_NAME#v}"
-          else
-            VER="1.0.${{ github.run_number }}"
-          fi
-          npm version "$VER" --no-git-tag-version --allow-same-version
+        run: npm version "${{ needs.version.outputs.version }}" --no-git-tag-version --allow-same-version
       - run: npx electron-builder --publish never
       - uses: actions/upload-artifact@v4
         with:
@@ -51,26 +64,18 @@ jobs:
             dist/*.tar.gz
 
   release:
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
-      - name: Determine Release Tag
-        id: tag
-        run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            echo "name=${{ github.ref_name }}" >> $GITHUB_OUTPUT
-          else
-            echo "name=v1.0.${{ github.run_number }}" >> $GITHUB_OUTPUT
-          fi
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.tag.outputs.name }}
-          name: Infinity-X GSI Toolkit ${{ steps.tag.outputs.name }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Infinity-X GSI Toolkit ${{ needs.version.outputs.tag }}
           generate_release_notes: true
           make_latest: true
           files: release-assets/*
