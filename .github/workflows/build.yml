@@ -30,7 +30,7 @@ jobs:
             VER="${GITHUB_REF_NAME#v}"
           else
             RUN_NUM=${{ github.run_number }}
-            PATCH=$(( RUN_NUM >= 8 ? RUN_NUM - 8 : RUN_NUM - 1 ))
+            PATCH=$(( RUN_NUM >= 9 ? RUN_NUM - 9 : RUN_NUM - 1 ))
             VER="1.0.${PATCH}"
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
@@ -50,6 +50,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci || npm install
+      - name: Install Linux Packaging Tools (rpm)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y rpm
       - name: Set Build Version
         shell: bash
         run: npm version "${{ needs.version.outputs.version }}" --no-git-tag-version --allow-same-version
@@ -61,7 +64,8 @@ jobs:
             dist/*.dmg
             dist/*.exe
             dist/*.AppImage
-            dist/*.tar.gz
+            dist/*.deb
+            dist/*.rpm
 
   release:
     needs: [version, build]
