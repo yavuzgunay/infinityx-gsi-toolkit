@@ -1,5 +1,5 @@
 name: Build Cross-Platform Releases
-run-name: ${{ startsWith(github.ref, 'refs/tags/') && format('Build & Release {0}', github.ref_name) || format('Build & Release ({0}) #{1}', github.ref_name, github.run_number) }}
+run-name: "${{ startsWith(github.ref, 'refs/tags/') && format('Build & Release {0}', github.ref_name) || format('Build & Release ({0}) #{1}', github.ref_name, github.run_number) }}"
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
             VER="${GITHUB_REF_NAME#v}"
           else
             RUN_NUM=${{ github.run_number }}
-            PATCH=$(( RUN_NUM >= 7 ? RUN_NUM - 7 : RUN_NUM - 1 ))
+            PATCH=$(( RUN_NUM >= 8 ? RUN_NUM - 8 : RUN_NUM - 1 ))
             VER="1.0.${PATCH}"
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
