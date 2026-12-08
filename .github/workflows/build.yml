@@ -30,7 +30,7 @@ jobs:
             VER="${GITHUB_REF_NAME#v}"
           else
             RUN_NUM=${{ github.run_number }}
-            PATCH=$(( RUN_NUM >= 9 ? RUN_NUM - 9 : RUN_NUM - 1 ))
+            PATCH=$(( RUN_NUM >= 10 ? RUN_NUM - 10 : RUN_NUM - 1 ))
             VER="1.0.${PATCH}"
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os: [macos-latest, windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
           cache: npm
       - run: npm ci || npm install
       - name: Install Linux Packaging Tools (rpm)
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-22.04'
         run: sudo apt-get update && sudo apt-get install -y rpm
       - name: Set Build Version
         shell: bash
